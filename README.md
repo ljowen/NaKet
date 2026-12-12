@@ -1,0 +1,34 @@
+# NaKet
+
+A Discord bot that auto-replies:
+
+- mentions a location → **that's a spot**
+- mentions a sport → **that's sport**
+- mentions food → **that's a good**
+
+If a message hits more than one, NaKet sends each line in one reply.
+
+## Setup
+
+1. Go to https://discord.com/developers/applications → **New Application** → name it `NaKet`.
+2. **Bot** tab → **Reset Token** and copy it. On the same page, turn on **Message Content Intent**.
+3. **OAuth2 → URL Generator**: tick `bot`, then permissions `Read Messages/View Channels` and `Send Messages`. Open the generated URL to invite NaKet to your server.
+4. Run it (Python 3.9+):
+
+```bash
+pip install -r requirements.txt
+export DISCORD_TOKEN=your-token-here      # Windows: set DISCORD_TOKEN=your-token-here
+python bot.py
+```
+
+## Tweaking
+
+Word lists live in `detectors.py`:
+
+- `_SPORT_SINGLE` / `_SPORT_PHRASES`: sports
+- `_FOOD` / `_FOOD_PHRASES`: food (plurals are added automatically)
+- Locations: countries, US states and cities over 100k people (from `geonamescache`), plus
+  the extra names in `_names |= {...}` and generic place words in `_PLACE_WORDS`.
+  Place names only count when they're capitalised. Names that double as everyday words
+  ("Nice", "Reading", "Turkey") are in `_LOCATION_STOPLIST`, and those only count after
+  words like "in", "to" or "visit".
