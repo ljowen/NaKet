@@ -165,9 +165,10 @@ def responses_for(text):
     """Return the list of replies NaKet should send for a message."""
     out = []
     if mentions_location(text):
-        out.append("that's a spot")
+        out.append("that's a gay beat")
     if mentions_sport(text):
-        out.append("that's sport")
+        out.append("that's not a sport")
     if mentions_food(text):
-        out.append("that's a good")
+        out.append("that's Chinese")
     return out
+
