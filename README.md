@@ -29,8 +29,12 @@ Word lists live in `detectors.py`:
 - `_FOOD` / `_FOOD_PHRASES`: food (plurals are added automatically)
 - Locations: countries, US states and world cities over 100k people (from `geonamescache`),
   every Australian city in that data regardless of size, all Australian states and territories
-  (`AU_STATES`, including abbreviations like QLD, NSW, WA, ACT and "Tassie"), extra regional
-  Aussie towns and spots (`AU_EXTRA_PLACES`), and generic place words in `_PLACE_WORDS`.
+  (`AU_STATES`, including abbreviations like QLD, NSW, WA, ACT and "Tassie"), every suburb of Greater Brisbane and Greater Melbourne (`au_suburbs.py`),
+  extra regional Aussie towns and spots (`AU_EXTRA_PLACES`), and generic place words in `_PLACE_WORDS`.
   Place names only count when they're capitalised. Names that double as everyday words
   ("Nice", "Reading", "Turkey") are in `_LOCATION_STOPLIST`, and those only count after
   words like "in", "to" or "visit".
+
+Suburbs that are everyday phrases ("spring hill", "the gap") are in `SUBURBS_NEED_CAPITAL` and only
+count when typed with a capital. Suburbs that are names or common words ("Sunshine", "Nathan") are in
+`SUBURBS_NEED_PREPOSITION` and only count after "in", "to", "from", "at" and so on.

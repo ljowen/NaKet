@@ -3,6 +3,9 @@ import re
 
 import geonamescache
 
+from au_suburbs import (BRISBANE_SUBURBS, MELBOURNE_SUBURBS, SUBURBS_NEED_CAPITAL,
+                        SUBURBS_NEED_PREPOSITION)
+
 # ---------------------------------------------------------------- helpers
 def _plural_forms(word):
     forms = {word}
@@ -123,7 +126,7 @@ AU_EXTRA_PLACES = {
     "Gold Coast", "Sunshine Coast", "Central Coast", "Hunter Valley", "Blue Mountains",
     "Whitsundays", "Daintree", "Gippsland", "Kimberley", "Pilbara", "Outback",
 }
-_names |= AU_STATES | AU_EXTRA_PLACES
+_names |= AU_STATES | AU_EXTRA_PLACES | BRISBANE_SUBURBS | MELBOURNE_SUBURBS
 _names |= {"Europe", "Asia", "Africa", "Antarctica", "North America", "South America",
            "Oceania", "USA", "UK", "NZ", "England", "Scotland", "Wales", "Hawaii", "Bali"}
 # Months and words that are never worth treating as places
@@ -163,7 +166,13 @@ _LOCATION_STOPLIST = {
     "Ponce", "Plano", "Livingstone", "Pereira", "Fontana", "Salinas", "Winton", "Ayr", "Lorne", "Elgin",
     "Bello", "Benfica", "Ajax", "Fuji", "Tempe", "Mansfield", "Markham",
 }
+_LOCATION_STOPLIST |= SUBURBS_NEED_PREPOSITION
 _names -= _NEVER_PLACES | _LOCATION_STOPLIST
+
+# Suburbs that are everyday phrases only count when the first letter is a capital
+_CAPITAL_ONLY = set(SUBURBS_NEED_CAPITAL) & _names
+_names -= _CAPITAL_ONLY
+PLACE_CAPITAL_RE = _build_regex(_CAPITAL_ONLY)
 _names = {n for n in _names if len(n) > 2 or n.isupper()}
 
 # Abbreviations (QLD, NSW, WA, USA...) must be typed in capitals; every other
@@ -181,6 +190,8 @@ _AMBIGUOUS_RE = re.compile(
 
 # ---------------------------------------------------------------- API
 def mentions_location(text):
+    if any(m.group()[0].isupper() for m in PLACE_CAPITAL_RE.finditer(text)):
+        return True
     return bool(PLACE_NAME_RE.search(text) or PLACE_ABBR_RE.search(text)
                 or PLACE_WORD_RE.search(text) or _AMBIGUOUS_RE.search(text))
 
