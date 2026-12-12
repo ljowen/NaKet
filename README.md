@@ -27,8 +27,10 @@ Word lists live in `detectors.py`:
 
 - `_SPORT_SINGLE` / `_SPORT_PHRASES`: sports
 - `_FOOD` / `_FOOD_PHRASES`: food (plurals are added automatically)
-- Locations: countries, US states and cities over 100k people (from `geonamescache`), plus
-  the extra names in `_names |= {...}` and generic place words in `_PLACE_WORDS`.
+- Locations: countries, US states and world cities over 100k people (from `geonamescache`),
+  every Australian city in that data regardless of size, all Australian states and territories
+  (`AU_STATES`, including abbreviations like QLD, NSW, WA, ACT and "Tassie"), extra regional
+  Aussie towns and spots (`AU_EXTRA_PLACES`), and generic place words in `_PLACE_WORDS`.
   Place names only count when they're capitalised. Names that double as everyday words
   ("Nice", "Reading", "Turkey") are in `_LOCATION_STOPLIST`, and those only count after
   words like "in", "to" or "visit".

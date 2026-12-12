@@ -84,24 +84,58 @@ for c in _gc.get_countries().values():
 for s in _gc.get_us_states().values():
     _names.add(s["name"])
 for city in _gc.get_cities().values():
-    if city["population"] >= 100_000:
+    if city["population"] >= 100_000 or city["countrycode"] == "AU":
         _names.add(city["name"])
-_names |= {
+
+# ---- Australia: every state/territory and extra regional cities & towns
+AU_STATES = {
     "Queensland", "New South Wales", "Victoria", "Tasmania", "South Australia",
-    "Western Australia", "Northern Territory", "Gold Coast", "Sunshine Coast", "Byron Bay",
-    "Noosa", "Cairns", "Townsville", "Toowoomba", "Ipswich", "Logan", "Fortitude Valley",
-    "South Bank", "West End", "Uluru", "Great Barrier Reef", "Europe", "Asia", "Africa",
-    "Antarctica", "North America", "South America", "Oceania", "USA", "UK", "NZ",
-    "England", "Scotland", "Wales", "Hawaii", "Bali", "Tokyo",
+    "Western Australia", "Northern Territory", "Australian Capital Territory",
+    "QLD", "Qld", "NSW", "VIC", "Vic", "TAS", "Tassie", "SA", "WA", "NT", "ACT",
 }
+AU_EXTRA_PLACES = {
+    "Australia", "Straya", "Byron Bay", "Noosa", "Noosa Heads", "Port Douglas", "Airlie Beach",
+    "Bowen", "Ayr", "Ingham", "Innisfail", "Mission Beach", "Atherton", "Mareeba", "Cooktown",
+    "Weipa", "Charters Towers", "Longreach", "Winton", "Emerald", "Roma", "Charleville",
+    "Dalby", "Kingaroy", "Stanthorpe", "Goondiwindi", "Yeppoon", "Biloela", "Moranbah",
+    "Proserpine", "Hamilton Island", "Magnetic Island", "Fraser Island", "K'gari",
+    "Stradbroke Island", "Moreton Island", "Redcliffe", "Fortitude Valley", "South Bank",
+    "West End", "New Farm", "Ipswich", "Logan City", "Redland City", "Coolangatta",
+    "Burleigh Heads", "Broadbeach", "Tweed Heads", "Ballina", "Lismore", "Grafton",
+    "Yamba", "Kempsey", "Nambucca Heads", "Forster", "Port Stephens", "Nelson Bay",
+    "Lake Macquarie", "Gosford", "Katoomba", "Lithgow", "Mudgee", "Parkes", "Forbes",
+    "Wagga Wagga", "Albury", "Queanbeyan", "Nowra", "Kiama", "Ulladulla", "Bega", "Eden",
+    "Jindabyne", "Thredbo", "Cooma", "Yass", "Moree", "Narrabri", "Inverell", "Glen Innes",
+    "Tenterfield", "Bourke", "Cobar", "Deniliquin", "Leeton", "Bondi", "Manly",
+    "Daylesford", "Lorne", "Apollo Bay", "Phillip Island", "Sorrento", "Portsea",
+    "Healesville", "Bright", "Mansfield", "Beechworth", "Benalla", "Castlemaine",
+    "Kyneton", "Swan Hill", "Sale", "Lakes Entrance", "Ararat", "Stawell", "Hamilton",
+    "Portland", "Colac", "Wonthaggi", "Moe", "Morwell", "Echuca", "Fitzroy", "Collingwood",
+    "St Kilda", "Fremantle", "Joondalup", "Broome", "Exmouth", "Carnarvon", "Esperance",
+    "Margaret River", "Dunsborough", "Denmark", "Northam", "Kununurra", "Derby",
+    "Newman", "Tom Price", "Rottnest Island", "Port Augusta", "Port Pirie", "Port Lincoln",
+    "Victor Harbor", "Murray Bridge", "Mount Barker", "Kangaroo Island", "Coober Pedy",
+    "Roxby Downs", "Barossa Valley", "Clare Valley", "McLaren Vale", "Glenelg",
+    "Katherine", "Tennant Creek", "Nhulunbuy", "Jabiru", "Yulara", "Kakadu", "Uluru",
+    "Kings Canyon", "Devonport", "Burnie", "Ulverstone", "Queenstown", "Strahan",
+    "St Helens", "Bicheno", "Swansea", "Port Arthur", "Huonville", "Kingston",
+    "Bruny Island", "Cradle Mountain", "Belconnen", "Gungahlin", "Woden", "Jervis Bay",
+    "Christmas Island", "Norfolk Island", "Lord Howe Island", "Great Barrier Reef",
+    "Gold Coast", "Sunshine Coast", "Central Coast", "Hunter Valley", "Blue Mountains",
+    "Whitsundays", "Daintree", "Gippsland", "Kimberley", "Pilbara", "Outback",
+}
+_names |= AU_STATES | AU_EXTRA_PLACES
+_names |= {"Europe", "Asia", "Africa", "Antarctica", "North America", "South America",
+           "Oceania", "USA", "UK", "NZ", "England", "Scotland", "Wales", "Hawaii", "Bali"}
 # Names that are also common English words or first names
 _LOCATION_STOPLIST = {
     "Of", "Best", "Man", "Split", "Mobile", "Reading", "Nice", "Bath", "Chad", "Jordan",
-    "Georgia", "Victoria", "Florence", "Phoenix", "Eugene", "Jackson", "Lincoln", "Austin",
+    "Georgia", "Florence", "Phoenix", "Eugene", "Jackson", "Lincoln", "Austin",
     "Mesa", "Laval", "Gary", "Orange", "Santa", "Bay", "Union", "Independence", "Concord",
     "Columbia", "Surprise", "Turkey", "March", "May", "Hope", "Faith", "Pearl", "Kent",
     "Warren", "Troy", "Sandy", "Taylor", "Davis", "Tyler", "Allen", "Logan", "Paris",
-    "Sale", "Delta", "Mercedes", "Bergen", "Linz", "Halle", "Bonn", "Ede", "Ise",
+    "Delta", "Officer", "Reservoir", "Preston", "Warwick", "Clayton",
+    "Morley", "Bright", "Eden", "Newman", "Hillside", "Carnegie", "Moe", "Sale", "Mercedes", "Bergen", "Linz", "Halle", "Bonn", "Ede", "Ise",
 }
 _names -= _LOCATION_STOPLIST
 _names = {n for n in _names if len(n) > 2 or n.isupper()}
