@@ -75,8 +75,7 @@ gym stadium zoo hospital church office downtown cbd
 """.split()
 PLACE_WORD_RE = _build_regex({f for w in _PLACE_WORDS for f in _plural_forms(w)})
 
-# Proper place names (must be Capitalised in the message to count, to avoid
-# false hits on words like "nice", "reading" or "mobile")
+# Proper place names
 _gc = geonamescache.GeonamesCache()
 _names = set()
 for c in _gc.get_countries().values():
@@ -127,30 +126,63 @@ AU_EXTRA_PLACES = {
 _names |= AU_STATES | AU_EXTRA_PLACES
 _names |= {"Europe", "Asia", "Africa", "Antarctica", "North America", "South America",
            "Oceania", "USA", "UK", "NZ", "England", "Scotland", "Wales", "Hawaii", "Bali"}
-# Names that are also common English words or first names
-_LOCATION_STOPLIST = {
-    "Of", "Best", "Man", "Split", "Mobile", "Reading", "Nice", "Bath", "Chad", "Jordan",
-    "Georgia", "Florence", "Phoenix", "Eugene", "Jackson", "Lincoln", "Austin",
-    "Mesa", "Laval", "Gary", "Orange", "Santa", "Bay", "Union", "Independence", "Concord",
-    "Columbia", "Surprise", "Turkey", "March", "May", "Hope", "Faith", "Pearl", "Kent",
-    "Warren", "Troy", "Sandy", "Taylor", "Davis", "Tyler", "Allen", "Logan", "Paris",
-    "Delta", "Officer", "Reservoir", "Preston", "Warwick", "Clayton",
-    "Morley", "Bright", "Eden", "Newman", "Hillside", "Carnegie", "Moe", "Sale", "Mercedes", "Bergen", "Linz", "Halle", "Bonn", "Ede", "Ise",
-}
-_names -= _LOCATION_STOPLIST
-_names = {n for n in _names if len(n) > 2 or n.isupper()}
-PLACE_NAME_RE = _build_regex(_names, flags=0)  # case-sensitive
+# Months and words that are never worth treating as places
+_NEVER_PLACES = {"Of", "Best", "March", "May", "Hope", "Faith", "Union", "Independence",
+                 "Surprise", "Santa", "Bay", "Man", "Sector 1", "Sector 2", "Sector 3",
+                 "Sector 4", "Sector 5", "Sector 6", "International City", "Universal City",
+                 "Business Bay", "Model Town", "Enterprise", "Commonwealth", "Shaping", "Metro"}
 
-# Common-word places still count when used after "in/to/from/at/visit"
+# Places that double as first names or everyday words. These only count after
+# "in / to / from / at / visit / near / around" (e.g. "going to Logan").
+_LOCATION_STOPLIST = {
+    "Split", "Mobile", "Reading", "Nice", "Bath", "Chad", "Jordan", "Georgia", "Florence",
+    "Phoenix", "Eugene", "Jackson", "Lincoln", "Austin", "Mesa", "Laval", "Gary", "Orange",
+    "Concord", "Columbia", "Turkey", "Pearl", "Kent", "Warren", "Troy", "Sandy", "Taylor",
+    "Davis", "Tyler", "Allen", "Logan", "Paris", "Delta", "Mercedes", "Officer", "Reservoir",
+    "Preston", "Warwick", "Clayton", "Morley", "Bright", "Eden", "Newman", "Hillside",
+    "Carnegie", "Moe", "Sale", "Mary", "George", "Nancy", "Ann", "Nigel", "Norman", "Gilbert",
+    "Chandler", "Newton", "Brent", "Regina", "Elizabeth", "Charlotte", "Madison", "Kennedy",
+    "Henderson", "Irving", "Milton", "Sutton", "Montgomery", "Richardson", "Rodriguez",
+    "Santos", "Santana", "Salvador", "Vladimir", "Constantine", "Hassan", "Anand", "Kara",
+    "Kira", "Dudley", "Savannah", "Miranda", "Lalor", "Labrador", "Punchbowl", "Mascot",
+    "Batman", "Bender", "Toyota", "Corona", "Paradise", "Providence", "Reunion", "Natal",
+    "Lander", "Male", "Mango", "Mascara", "Oral", "Perm", "Pest", "Ruse", "Saga", "Samba",
+    "San", "Sari", "Tyre", "Van", "Vista", "Hub", "Tours", "Queens", "Springs", "Lira",
+    "Nada", "Gao", "Mau", "Yao", "Aba", "Gent", "Erode", "Harrow", "Slough", "Barking",
+    "Sakura", "Lima", "Parma", "Cork", "Derby", "Jersey", "Guinea", "Buffalo", "Boulder",
+    "Cypress", "Garland", "Emerald", "Aurora", "Auburn", "Centurion", "Chico", "Midland",
+    "Woodlands", "Crawley", "The Gap", "Deer Park", "Mill Park", "Seven Hills", "Forest Lake",
+    "Point Cook", "Noble Park", "Glen Iris", "High Point", "Spring Valley", "Sunset Park",
+    "Hawthorn", "Eastwood", "Hampton Park", "Officer", "Kew", "Lara", "Epping", "Ryde",
+    "Chile", "China", "Brandon",
+    "Brits", "Chas", "Cary", "Everett", "Thornton", "Edison", "Naga", "Ota", "Kaya", "Itu",
+    "Ica", "Kita", "Kota", "Moro", "Puri", "Pare", "Tama", "Gaya", "Bimbo", "Simmering",
+    "Angers", "Engels", "Serra", "Dali", "Doreen", "Davie", "Clovis", "Jos", "Fes", "Manta",
+    "Reus", "Hamm", "Jena", "Essen", "Bama", "Cali", "Butterworth", "Alexandra", "Katherine", "Kimberley",
+    "Forbes", "Bowen", "Griffith", "Vaughan", "Paterson", "Langley", "Moreno", "Latina", "Americana", "Concordia",
+    "Ponce", "Plano", "Livingstone", "Pereira", "Fontana", "Salinas", "Winton", "Ayr", "Lorne", "Elgin",
+    "Bello", "Benfica", "Ajax", "Fuji", "Tempe", "Mansfield", "Markham",
+}
+_names -= _NEVER_PLACES | _LOCATION_STOPLIST
+_names = {n for n in _names if len(n) > 2 or n.isupper()}
+
+# Abbreviations (QLD, NSW, WA, USA...) must be typed in capitals; every other
+# place name matches in any case ("brisbane", "Gold coast", "TOKYO").
+_ABBREVIATIONS = {n for n in _names if n.isupper() or n in {"Qld", "Vic"}}
+_ABBREVIATIONS -= {"QLD", "NSW", "USA", "UK", "NZ"}  # safe to match in lowercase too
+PLACE_ABBR_RE = _build_regex(_ABBREVIATIONS, flags=0)
+PLACE_NAME_RE = _build_regex(_names - _ABBREVIATIONS)
+
 _AMBIGUOUS_RE = re.compile(
-    r"\b(?:in|to|from|at|visit(?:ing|ed)?|near|around)\s+(?:" +
-    "|".join(sorted(_LOCATION_STOPLIST, key=len, reverse=True)) + r")\b"
+    r"\b(?:[Ii]n|[Tt]o|[Ff]rom|[Aa]t|[Vv]isit(?:ing|ed)?|[Nn]ear|[Aa]round)\s+(?:" +
+    "|".join(re.escape(w) for w in sorted(_LOCATION_STOPLIST, key=len, reverse=True)) + r")\b"
 )
 
 
 # ---------------------------------------------------------------- API
 def mentions_location(text):
-    return bool(PLACE_NAME_RE.search(text) or PLACE_WORD_RE.search(text) or _AMBIGUOUS_RE.search(text))
+    return bool(PLACE_NAME_RE.search(text) or PLACE_ABBR_RE.search(text)
+                or PLACE_WORD_RE.search(text) or _AMBIGUOUS_RE.search(text))
 
 
 def mentions_sport(text):
